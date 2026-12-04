@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Gradle dependencies, including the version catalog (gradle/libs.versions.toml).
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # Collapse routine patch/minor bumps into a single PR to cut noise; majors
+      # still open their own PRs so breaking changes stay visible.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # The GitHub Actions used by the CI workflow itself.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
