@@ -1,10 +1,11 @@
 # Prometheus scrape configuration for the local observability stack.
 #
-# The fincaria app runs on the host (./gradlew bootRun), not in a container
-# yet (containerizing the app is Milestone 9). From inside the Prometheus
-# container the host is reachable as `host.docker.internal`, mapped to the
-# Docker gateway via `extra_hosts` in docker-compose.yml so this works on
-# both Docker Desktop (macOS/Windows) and plain Linux.
+# The fincaria app can run two ways: containerized in docker-compose (reachable
+# as `app:8080` on the compose network) or from the host via ./gradlew bootRun
+# (reachable as `host.docker.internal:8080`, mapped to the Docker gateway via
+# `extra_hosts` in docker-compose.yml, which works on both Docker Desktop and
+# plain Linux). Both targets are scraped so metrics keep flowing either way; the
+# target for whichever isn't running simply shows as "down".
 global:
   scrape_interval: 5s
   evaluation_interval: 5s
@@ -13,4 +14,4 @@ scrape_configs:
   - job_name: fincaria
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: ["host.docker.internal:8080"]
+      - targets: ["app:8080", "host.docker.internal:8080"]
