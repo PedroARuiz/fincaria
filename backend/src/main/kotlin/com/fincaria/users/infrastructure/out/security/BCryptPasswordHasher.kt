@@ -11,6 +11,8 @@ class BCryptPasswordHasher : PasswordHasher {
     override fun hash(rawPassword: String): String =
         encoder.encode(rawPassword) ?: error("BCryptPasswordEncoder returned a null hash, which should never happen")
 
-    override fun matches(rawPassword: String, hashedPassword: String): Boolean =
-        encoder.matches(rawPassword, hashedPassword)
+    override fun matches(
+        rawPassword: String,
+        hashedPassword: String,
+    ): Boolean = encoder.matches(rawPassword, hashedPassword)
 }

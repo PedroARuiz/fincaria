@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:CacheConfig.kt$CacheConfig$24</ID>
+    <ID>MagicNumber:CadastralReference.kt$CadastralReference.Companion$14</ID>
+    <ID>MagicNumber:CadastralReference.kt$CadastralReference.Companion$18</ID>
+    <ID>MagicNumber:CadastralReference.kt$CadastralReference.Companion$20</ID>
+    <ID>MagicNumber:CadastralReference.kt$CadastralReference.Companion$23</ID>
+    <ID>MagicNumber:CadastralReference.kt$CadastralReference.Companion$7</ID>
+    <ID>MagicNumber:CadastralResilienceConfig.kt$CadastralResilienceConfig$10</ID>
+    <ID>MagicNumber:CadastralResilienceConfig.kt$CadastralResilienceConfig$200</ID>
+    <ID>MagicNumber:CadastralResilienceConfig.kt$CadastralResilienceConfig$3</ID>
+    <ID>MagicNumber:CadastralResilienceConfig.kt$CadastralResilienceConfig$5</ID>
+    <ID>MagicNumber:CadastralResilienceConfig.kt$CadastralResilienceConfig$50f</ID>
+    <ID>MagicNumber:SimulatedCadastralApiClient.kt$SimulatedCadastralApiClient$5</ID>
+    <ID>SpreadOperator:FincariaApplication.kt$(*args)</ID>
+    <ID>TooGenericExceptionCaught:OutboxRelay.kt$OutboxRelay$ex: Exception</ID>
+    <ID>UnusedParameter:GlobalExceptionHandler.kt$GlobalExceptionHandler$ex: DataIntegrityViolationException</ID>
+    <ID>UtilityClassWithPublicConstructor:PostgreSQLTestContainer.kt$PostgreSQLTestContainer</ID>
+  </CurrentIssues>
+</SmellBaseline>

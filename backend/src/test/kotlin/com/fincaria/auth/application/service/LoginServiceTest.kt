@@ -16,15 +16,15 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 class LoginServiceTest {
-
     val userRepository: UserRepository = mockk()
     val passwordHasher: PasswordHasher = mockk()
     val tokenIssuer: TokenIssuer = mockk()
-    val service = LoginService(
-        userRepository = userRepository,
-        passwordHasher = passwordHasher,
-        tokenIssuer = tokenIssuer,
-    )
+    val service =
+        LoginService(
+            userRepository = userRepository,
+            passwordHasher = passwordHasher,
+            tokenIssuer = tokenIssuer,
+        )
 
     val existingUser = User(id = "user-id", email = "pedro@example.com", name = "Pedro", passwordHash = "hashed")
 

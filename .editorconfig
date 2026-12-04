@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+# ktlint uses its official code style by default; keep it explicit.
+ktlint_code_style = ktlint_official
+# `in` and `out` are deliberate package segments of the hexagonal layout
+# (application/port/in, infrastructure/out, ...). They are Kotlin hard
+# keywords, which ktlint's package-name rule rejects and cannot auto-correct.
+# The inbound/outbound adapter convention is intentional, so disable just
+# that one rule rather than renaming every bounded context's packages.
+ktlint_standard_package-name = disabled
+
+[*.{yml,yaml,json}]
+indent_size = 2

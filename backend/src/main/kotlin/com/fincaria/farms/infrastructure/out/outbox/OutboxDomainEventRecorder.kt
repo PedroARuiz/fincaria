@@ -5,7 +5,6 @@ import com.fincaria.farms.domain.DomainEvent
 import com.fincaria.farms.domain.FarmRegistered
 import org.springframework.stereotype.Repository
 import tools.jackson.databind.ObjectMapper
-import java.time.Instant
 import java.util.UUID
 
 /**
@@ -22,12 +21,13 @@ class OutboxDomainEventRecorder(
     private val objectMapper: ObjectMapper,
 ) : DomainEventRecorder {
     override fun record(event: DomainEvent) {
-        val entity = when (event) {
-            is FarmRegistered -> event.toOutboxEntity()
-            else -> throw IllegalArgumentException(
-                "Unsupported domain event: ${event::class.qualifiedName}",
-            )
-        }
+        val entity =
+            when (event) {
+                is FarmRegistered -> event.toOutboxEntity()
+                else -> throw IllegalArgumentException(
+                    "Unsupported domain event: ${event::class.qualifiedName}",
+                )
+            }
         outboxJpaRepository.save(entity)
     }
 
@@ -37,14 +37,15 @@ class OutboxDomainEventRecorder(
             aggregateType = AGGREGATE_TYPE_FARM,
             aggregateId = aggregateId,
             eventType = EVENT_TYPE_FARM_REGISTERED,
-            payload = objectMapper.writeValueAsString(
-                FarmRegisteredPayload(
-                    farmId = farmId,
-                    userId = userId,
-                    cadastralReference = cadastralReference,
-                    cropTypes = cropTypes.map { it.name }.toSet(),
+            payload =
+                objectMapper.writeValueAsString(
+                    FarmRegisteredPayload(
+                        farmId = farmId,
+                        userId = userId,
+                        cadastralReference = cadastralReference,
+                        cropTypes = cropTypes.map { it.name }.toSet(),
+                    ),
                 ),
-            ),
             occurredAt = occurredAt,
         )
 

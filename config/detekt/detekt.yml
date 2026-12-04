@@ -1,0 +1,29 @@
+# detekt configuration — only deviations from the default ruleset, which is
+# layered underneath via `buildUponDefaultConfig = true` in build.gradle.kts.
+# Pure code style (indentation, imports, spacing, line length) is owned by
+# ktlint, so detekt here focuses on code-quality and complexity smells.
+
+build:
+  # Any unsuppressed, non-baselined finding fails the build (a hard quality gate).
+  maxIssues: 0
+
+complexity:
+  LongParameterList:
+    # Constructors of Spring components and JPA entities legitimately take many
+    # collaborators/columns; keep the function limit strict but relax ctors.
+    functionThreshold: 6
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+
+style:
+  # Line length is owned by ktlint (max-line-length in its official style);
+  # keep detekt from double-governing it to avoid conflicting limits.
+  MaxLineLength:
+    active: false
+  # Data/DTO classes commonly expose many properties; this rule fights that
+  # without adding real value for a backend domain model.
+  DataClassContainsFunctions:
+    active: false
+  ReturnCount:
+    # Guard-clause style (several early returns) is idiomatic and readable.
+    max: 4

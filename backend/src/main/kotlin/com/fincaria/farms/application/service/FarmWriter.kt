@@ -25,7 +25,10 @@ class FarmWriter(
     private val domainEventRecorder: DomainEventRecorder,
 ) {
     @Transactional
-    fun save(farm: Farm, event: DomainEvent): Farm {
+    fun save(
+        farm: Farm,
+        event: DomainEvent,
+    ): Farm {
         val savedFarm = farmRepository.save(farm)
         domainEventRecorder.record(event)
         return savedFarm

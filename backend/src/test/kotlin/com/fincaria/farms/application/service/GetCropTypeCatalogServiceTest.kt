@@ -14,14 +14,15 @@ class GetCropTypeCatalogServiceTest {
 
     @Test
     fun `getting the catalog returns the entries from the repository`() {
-        val entries = listOf(
-            CropTypeCatalogEntry(
-                code = CropType.OLIVE,
-                label = "Olive grove",
-                description = "Olive tree cultivation.",
-                displayOrder = 1,
-            ),
-        )
+        val entries =
+            listOf(
+                CropTypeCatalogEntry(
+                    code = CropType.OLIVE,
+                    label = "Olive grove",
+                    description = "Olive tree cultivation.",
+                    displayOrder = 1,
+                ),
+            )
         every { cropTypeCatalogRepository.findAll() } returns entries
 
         val result = service()

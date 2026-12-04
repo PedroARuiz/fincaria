@@ -11,10 +11,11 @@ import org.springframework.context.annotation.Configuration
 
 /** Controller methods reachable without a Bearer token — kept out of the security requirement
  * added by [OpenApiSecurityConfig] below, so Swagger UI doesn't show a padlock on them. */
-private val PUBLIC_OPERATIONS = setOf(
-    UserController::class.java to "createUser",
-    AuthController::class.java to "login",
-)
+private val PUBLIC_OPERATIONS =
+    setOf(
+        UserController::class.java to "createUser",
+        AuthController::class.java to "login",
+    )
 
 @SecurityScheme(
     name = "bearerAuth",

@@ -9,10 +9,11 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.domain.PageRequest as SpringDataPageRequest
 
 fun PageRequest.toPageable(): Pageable {
-    val sort = sortBy
-        ?.let { Sort.by(it) }
-        ?.let { if (sortDirection == SortDirection.DESC) it.descending() else it.ascending() }
-        ?: Sort.unsorted()
+    val sort =
+        sortBy
+            ?.let { Sort.by(it) }
+            ?.let { if (sortDirection == SortDirection.DESC) it.descending() else it.ascending() }
+            ?: Sort.unsorted()
     return SpringDataPageRequest.of(page, size, sort)
 }
 

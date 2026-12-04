@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.plugin.spring)
     alias(libs.plugins.kotlin.plugin.jpa)
     alias(libs.plugins.spring.boot)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
     jacoco
 }
 
@@ -61,6 +63,16 @@ springBoot {
     mainClass.set("com.fincaria.FincariaApplicationKt")
 }
 
+detekt {
+    // Start from detekt's recommended ruleset and layer our overrides on top,
+    // so config/detekt/detekt.yml only needs to list deviations.
+    buildUponDefaultConfig = true
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    // Freeze pre-existing findings so the rules only gate newly written code;
+    // the baseline is regenerated deliberately, never on every run.
+    baseline = file("$rootDir/config/detekt/baseline.xml")
+}
+
 tasks.named<Test>("test") {
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
@@ -70,7 +82,7 @@ val jacocoCoverageExclusions = listOf("**/FincariaApplication*")
 
 tasks.withType<JacocoReportBase>().configureEach {
     classDirectories.setFrom(
-        classDirectories.files.map { fileTree(it) { exclude(jacocoCoverageExclusions) } }
+        classDirectories.files.map { fileTree(it) { exclude(jacocoCoverageExclusions) } },
     )
 }
 

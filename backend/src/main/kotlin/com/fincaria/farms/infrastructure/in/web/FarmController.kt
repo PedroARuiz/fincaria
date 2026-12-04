@@ -32,11 +32,12 @@ class FarmController(
         authentication: Authentication,
         @Valid @RequestBody request: CreateFarmRequest,
     ): ResponseEntity<FarmResponse> {
-        val command = CreateFarmCommand(
-            userId = authentication.name,
-            cadastralReference = CadastralReference(request.cadastralReference),
-            cropTypes = request.cropTypes.map { CropType.valueOf(it) }.toSet(),
-        )
+        val command =
+            CreateFarmCommand(
+                userId = authentication.name,
+                cadastralReference = CadastralReference(request.cadastralReference),
+                cropTypes = request.cropTypes.map { CropType.valueOf(it) }.toSet(),
+            )
         val farm = createFarmUseCase(command)
         return ResponseEntity.status(HttpStatus.CREATED).body(farm.toResponse())
     }
@@ -47,11 +48,12 @@ class FarmController(
         @RequestParam(required = false) cropType: String?,
         @PageableDefault(size = 20) pageable: Pageable,
     ): ResponseEntity<PagedResponse<FarmResponse>> {
-        val pagedFarms = getUserFarmsUseCase(
-            userId = authentication.name,
-            cropType = cropType?.let { CropType.valueOf(it) },
-            pageRequest = pageable.toPageRequest(),
-        )
+        val pagedFarms =
+            getUserFarmsUseCase(
+                userId = authentication.name,
+                cropType = cropType?.let { CropType.valueOf(it) },
+                pageRequest = pageable.toPageRequest(),
+            )
         val response = pagedFarms.toResponse { farm -> farm.toResponse() }
         return ResponseEntity.status(HttpStatus.OK).body(response)
     }
@@ -63,18 +65,21 @@ class FarmController(
             userId = userId,
             cadastralReference = cadastralReference.value,
             cropTypes = cropTypes.map { it.name }.toSet(),
-            verificationStatus = when (verification) {
-                is CadastralVerification.Verified -> "VERIFIED"
-                CadastralVerification.Unverified -> "UNVERIFIED"
-            },
-            cadastralDetails = when (verification) {
-                is CadastralVerification.Verified -> CadastralDetailsResponse(
-                    municipality = verification.details.municipality,
-                    province = verification.details.province,
-                    areaHectares = verification.details.areaHectares,
-                )
-                CadastralVerification.Unverified -> null
-            },
+            verificationStatus =
+                when (verification) {
+                    is CadastralVerification.Verified -> "VERIFIED"
+                    CadastralVerification.Unverified -> "UNVERIFIED"
+                },
+            cadastralDetails =
+                when (verification) {
+                    is CadastralVerification.Verified ->
+                        CadastralDetailsResponse(
+                            municipality = verification.details.municipality,
+                            province = verification.details.province,
+                            areaHectares = verification.details.areaHectares,
+                        )
+                    CadastralVerification.Unverified -> null
+                },
         )
     }
 }

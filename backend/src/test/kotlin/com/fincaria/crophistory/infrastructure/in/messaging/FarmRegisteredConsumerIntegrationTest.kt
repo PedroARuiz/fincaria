@@ -40,7 +40,6 @@ import java.util.UUID
 class FarmRegisteredConsumerIntegrationTest(
     @Autowired private val jdbcTemplate: JdbcTemplate,
 ) : PostgreSQLTestContainer() {
-
     @Test
     fun `a FarmRegistered event initializes an empty production log for the farm`() {
         val farmId = UUID.randomUUID().toString()
@@ -89,11 +88,12 @@ class FarmRegisteredConsumerIntegrationTest(
     }
 
     private fun productionLogUserId(farmId: String): String? =
-        jdbcTemplate.query(
-            "SELECT user_id FROM production_logs WHERE farm_id = ?",
-            { rs, _ -> rs.getString("user_id") },
-            UUID.fromString(farmId),
-        ).firstOrNull()
+        jdbcTemplate
+            .query(
+                "SELECT user_id FROM production_logs WHERE farm_id = ?",
+                { rs, _ -> rs.getString("user_id") },
+                UUID.fromString(farmId),
+            ).firstOrNull()
 
     private fun productionLogCount(farmId: String): Int =
         jdbcTemplate.queryForObject(
@@ -102,13 +102,18 @@ class FarmRegisteredConsumerIntegrationTest(
             UUID.fromString(farmId),
         )!!
 
-    private fun farmRegisteredRecord(key: String, farmId: String, userId: String): ProducerRecord<String, String> {
+    private fun farmRegisteredRecord(
+        key: String,
+        farmId: String,
+        userId: String,
+    ): ProducerRecord<String, String> {
         // Carries the full published contract, including fields this consumer
         // ignores (cadastralReference, cropTypes), so the test also exercises
         // the unknown-property tolerance of FarmRegisteredMessage.
-        val payload = """
+        val payload =
+            """
             {"farmId":"$farmId","userId":"$userId","cadastralReference":"7837301VG8173B0001TT","cropTypes":["OLIVE"]}
-        """.trimIndent()
+            """.trimIndent()
         val record = ProducerRecord(TOPIC, key, payload)
         record.headers().add("event-type", "FarmRegistered".toByteArray())
         return record

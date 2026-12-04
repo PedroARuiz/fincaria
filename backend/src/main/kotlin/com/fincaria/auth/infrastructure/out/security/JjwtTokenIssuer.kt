@@ -15,12 +15,14 @@ class JjwtTokenIssuer(
 ) : TokenIssuer {
     override fun issue(userId: String): IssuedToken {
         val now = Instant.now()
-        val token = Jwts.builder()
-            .subject(userId)
-            .issuedAt(Date.from(now))
-            .expiration(Date.from(now.plusSeconds(expirationSeconds)))
-            .signWith(signingKey.value, Jwts.SIG.HS384)
-            .compact()
+        val token =
+            Jwts
+                .builder()
+                .subject(userId)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(expirationSeconds)))
+                .signWith(signingKey.value, Jwts.SIG.HS384)
+                .compact()
         return IssuedToken(value = token, expiresInSeconds = expirationSeconds)
     }
 }

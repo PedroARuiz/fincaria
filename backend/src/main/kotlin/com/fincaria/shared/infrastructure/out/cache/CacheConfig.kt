@@ -25,16 +25,20 @@ class CacheConfig {
     fun redisCacheConfiguration(): RedisCacheConfiguration {
         // Restrict polymorphic typing to our own types and JDK collections to
         // avoid the well-known deserialization gadget risk of open default typing.
-        val typeValidator = BasicPolymorphicTypeValidator.builder()
-            .allowIfSubType("com.fincaria.")
-            .allowIfSubType("java.util.")
-            .build()
-        val objectMapper = ObjectMapper()
-            .registerKotlinModule()
-            .activateDefaultTyping(typeValidator, ObjectMapper.DefaultTyping.NON_FINAL)
+        val typeValidator =
+            BasicPolymorphicTypeValidator
+                .builder()
+                .allowIfSubType("com.fincaria.")
+                .allowIfSubType("java.util.")
+                .build()
+        val objectMapper =
+            ObjectMapper()
+                .registerKotlinModule()
+                .activateDefaultTyping(typeValidator, ObjectMapper.DefaultTyping.NON_FINAL)
         val serializer = GenericJackson2JsonRedisSerializer(objectMapper)
 
-        return RedisCacheConfiguration.defaultCacheConfig()
+        return RedisCacheConfiguration
+            .defaultCacheConfig()
             .entryTtl(Duration.ofHours(24))
             .disableCachingNullValues()
             .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer))

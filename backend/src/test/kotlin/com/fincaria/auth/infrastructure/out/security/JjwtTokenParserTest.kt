@@ -10,7 +10,6 @@ import java.time.Instant
 import java.util.Date
 
 class JjwtTokenParserTest {
-
     private val signingKey = JwtSigningKey("test-only-jwt-secret-at-least-48-bytes-long-xxxxxx")
     private val issuer = JjwtTokenIssuer(signingKey = signingKey, expirationSeconds = 3600)
     private val parser = JjwtTokenParser(signingKey = signingKey)
@@ -33,12 +32,14 @@ class JjwtTokenParserTest {
     @Test
     fun `parsing an expired token throws`() {
         val now = Instant.now()
-        val expiredToken = Jwts.builder()
-            .subject("user-id")
-            .issuedAt(Date.from(now.minusSeconds(120)))
-            .expiration(Date.from(now.minusSeconds(60)))
-            .signWith(signingKey.value)
-            .compact()
+        val expiredToken =
+            Jwts
+                .builder()
+                .subject("user-id")
+                .issuedAt(Date.from(now.minusSeconds(120)))
+                .expiration(Date.from(now.minusSeconds(60)))
+                .signWith(signingKey.value)
+                .compact()
 
         assertThrows<ExpiredJwtException> { parser.parse(expiredToken) }
     }

@@ -19,11 +19,12 @@ class RestAccessDeniedHandler(
         response: HttpServletResponse,
         accessDeniedException: AccessDeniedException,
     ) {
-        val error = ErrorResponse(
-            status = HttpStatus.FORBIDDEN.value(),
-            error = "Forbidden",
-            message = "You do not have permission to access this resource",
-        )
+        val error =
+            ErrorResponse(
+                status = HttpStatus.FORBIDDEN.value(),
+                error = "Forbidden",
+                message = "You do not have permission to access this resource",
+            )
         response.status = HttpStatus.FORBIDDEN.value()
         response.contentType = MediaType.APPLICATION_JSON_VALUE
         objectMapper.writeValue(response.writer, error)

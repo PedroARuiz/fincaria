@@ -60,7 +60,8 @@ class OutboxRelay(
 
     private fun publish(event: OutboxJpaEntity) {
         val record = ProducerRecord(topic, event.aggregateId, event.payload)
-        record.headers()
+        record
+            .headers()
             .add(HEADER_EVENT_ID, event.id.toString().toByteArray())
             .add(HEADER_EVENT_TYPE, event.eventType.toByteArray())
             .add(HEADER_AGGREGATE_TYPE, event.aggregateType.toByteArray())

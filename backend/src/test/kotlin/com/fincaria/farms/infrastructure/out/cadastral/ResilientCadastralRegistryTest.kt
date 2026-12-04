@@ -15,30 +15,33 @@ import org.junit.jupiter.api.Test
 import java.time.Duration
 
 class ResilientCadastralRegistryTest {
-
     private val client: SimulatedCadastralApiClient = mockk()
 
     // Small, fast test configuration: 2 retry attempts per lookup, and a circuit
     // that opens after 2 fully-failed lookups (100% > 50% over a 2-call window).
     private fun newRegistry(): ResilientCadastralRegistry {
-        val circuitBreaker = CircuitBreaker.of(
-            "test",
-            CircuitBreakerConfig.custom()
-                .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
-                .slidingWindowSize(2)
-                .minimumNumberOfCalls(2)
-                .failureRateThreshold(50f)
-                .waitDurationInOpenState(Duration.ofMinutes(1))
-                .build(),
-        )
-        val retry = Retry.of(
-            "test",
-            RetryConfig.custom<Any>()
-                .maxAttempts(2)
-                .waitDuration(Duration.ofMillis(1))
-                .retryExceptions(CadastralApiException::class.java)
-                .build(),
-        )
+        val circuitBreaker =
+            CircuitBreaker.of(
+                "test",
+                CircuitBreakerConfig
+                    .custom()
+                    .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
+                    .slidingWindowSize(2)
+                    .minimumNumberOfCalls(2)
+                    .failureRateThreshold(50f)
+                    .waitDurationInOpenState(Duration.ofMinutes(1))
+                    .build(),
+            )
+        val retry =
+            Retry.of(
+                "test",
+                RetryConfig
+                    .custom<Any>()
+                    .maxAttempts(2)
+                    .waitDuration(Duration.ofMillis(1))
+                    .retryExceptions(CadastralApiException::class.java)
+                    .build(),
+            )
         return ResilientCadastralRegistry(client, circuitBreaker, retry)
     }
 

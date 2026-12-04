@@ -17,8 +17,9 @@ interface ProductionLogJpaRepository : JpaRepository<ProductionLogJpaEntity, UUI
      */
     @Modifying
     @Query(
-        value = "INSERT INTO production_logs (farm_id, user_id, initialized_at) " +
-            "VALUES (:farmId, :userId, :initializedAt) ON CONFLICT (farm_id) DO NOTHING",
+        value =
+            "INSERT INTO production_logs (farm_id, user_id, initialized_at) " +
+                "VALUES (:farmId, :userId, :initializedAt) ON CONFLICT (farm_id) DO NOTHING",
         nativeQuery = true,
     )
     fun insertIfAbsent(

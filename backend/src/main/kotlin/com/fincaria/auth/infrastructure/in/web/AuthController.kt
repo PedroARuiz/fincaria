@@ -16,7 +16,9 @@ class AuthController(
     private val loginUseCase: LoginUseCase,
 ) {
     @PostMapping("/login")
-    fun login(@Valid @RequestBody request: LoginRequest): ResponseEntity<LoginResponse> {
+    fun login(
+        @Valid @RequestBody request: LoginRequest,
+    ): ResponseEntity<LoginResponse> {
         val command = LoginCommand(email = request.email, password = request.password)
         val issuedToken = loginUseCase(command)
         val response = LoginResponse(token = issuedToken.value, expiresInSeconds = issuedToken.expiresInSeconds)

@@ -15,15 +15,16 @@ class InitializeProductionLogService(
     private val log = LoggerFactory.getLogger(javaClass)
 
     override fun invoke(command: InitializeProductionLogCommand) {
-        val created = productionLogRepository.initializeIfAbsent(
-            ProductionLog(
-                farmId = command.farmId,
-                userId = command.userId,
-                // Stamped at consume time: initializedAt is when this log came
-                // into being, not a field carried by the event contract.
-                initializedAt = Instant.now(),
-            ),
-        )
+        val created =
+            productionLogRepository.initializeIfAbsent(
+                ProductionLog(
+                    farmId = command.farmId,
+                    userId = command.userId,
+                    // Stamped at consume time: initializedAt is when this log came
+                    // into being, not a field carried by the event contract.
+                    initializedAt = Instant.now(),
+                ),
+            )
         if (created) {
             log.info("Initialized production log for farm {}", command.farmId)
         } else {

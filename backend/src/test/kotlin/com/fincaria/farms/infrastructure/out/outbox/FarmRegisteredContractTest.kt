@@ -22,7 +22,6 @@ import java.util.UUID
  * the lightweight stand-in for a Schema Registry's compatibility check.
  */
 class FarmRegisteredContractTest {
-
     private val outboxJpaRepository: OutboxJpaRepository = mockk()
     private val objectMapper: ObjectMapper = JsonMapper.builder().build()
     private val recorder = OutboxDomainEventRecorder(outboxJpaRepository, objectMapper)

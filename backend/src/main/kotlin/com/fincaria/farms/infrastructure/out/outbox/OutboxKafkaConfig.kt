@@ -25,7 +25,8 @@ class OutboxKafkaConfig(
 ) {
     @Bean
     fun farmEventsTopic(): NewTopic =
-        TopicBuilder.name(topic)
+        TopicBuilder
+            .name(topic)
             .partitions(partitions)
             .replicas(replicas)
             .build()

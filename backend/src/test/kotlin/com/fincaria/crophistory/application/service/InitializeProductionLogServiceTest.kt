@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 class InitializeProductionLogServiceTest {
-
     private val productionLogRepository: ProductionLogRepository = mockk()
     private val service = InitializeProductionLogService(productionLogRepository)
 
-    private val command = InitializeProductionLogCommand(
-        farmId = UUID.randomUUID().toString(),
-        userId = UUID.randomUUID().toString(),
-    )
+    private val command =
+        InitializeProductionLogCommand(
+            farmId = UUID.randomUUID().toString(),
+            userId = UUID.randomUUID().toString(),
+        )
 
     @Test
     fun `initializing a production log forwards the farm and user to the repository`() {

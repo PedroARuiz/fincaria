@@ -4,8 +4,8 @@ import com.fincaria.farms.application.port.`in`.GetUserFarmsUseCase
 import com.fincaria.farms.application.port.out.FarmRepository
 import com.fincaria.farms.domain.CropType
 import com.fincaria.farms.domain.Farm
-import com.fincaria.shared.application.PagedResult
 import com.fincaria.shared.application.PageRequest
+import com.fincaria.shared.application.PagedResult
 import org.springframework.stereotype.Service
 
 @Service

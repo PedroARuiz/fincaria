@@ -16,7 +16,9 @@ class UserController(
     private val createUserUseCase: CreateUserUseCase,
 ) {
     @PostMapping
-    fun createUser(@Valid @RequestBody request: CreateUserRequest): ResponseEntity<CreateUserResponse> {
+    fun createUser(
+        @Valid @RequestBody request: CreateUserRequest,
+    ): ResponseEntity<CreateUserResponse> {
         val command = CreateUserCommand(name = request.name, email = request.email, password = request.password)
         val user = createUserUseCase(command)
         val response = CreateUserResponse(id = user.id, name = user.name, email = user.email)

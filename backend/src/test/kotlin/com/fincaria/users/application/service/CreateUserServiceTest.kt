@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 class CreateUserServiceTest {
-
     val userRepository: UserRepository = mockk()
     val passwordHasher: PasswordHasher = mockk()
     val service = CreateUserService(userRepository = userRepository, passwordHasher = passwordHasher)
@@ -28,11 +27,12 @@ class CreateUserServiceTest {
 
     @Test
     fun `creating a user with a new email saves and returns the user with the password hashed`() {
-        val command = CreateUserCommand(
-            name = "new-name",
-            email = "new-email",
-            password = "raw-password",
-        )
+        val command =
+            CreateUserCommand(
+                name = "new-name",
+                email = "new-email",
+                password = "raw-password",
+            )
 
         val user = service(command = command)
 
@@ -48,11 +48,12 @@ class CreateUserServiceTest {
 
         assertThrows<EmailAlreadyInUseException> {
             service(
-                command = CreateUserCommand(
-                    name = "new-name",
-                    email = "new-email",
-                    password = "raw-password",
-                )
+                command =
+                    CreateUserCommand(
+                        name = "new-name",
+                        email = "new-email",
+                        password = "raw-password",
+                    ),
             )
         }
         verify(exactly = 0) { userRepository.save(any()) }

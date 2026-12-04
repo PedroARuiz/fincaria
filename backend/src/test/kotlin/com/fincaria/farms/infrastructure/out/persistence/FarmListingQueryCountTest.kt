@@ -68,7 +68,12 @@ class FarmListingQueryCountTest(
         )
         repeat(farmCount) {
             val farmId = UUID.randomUUID()
-            val reference = UUID.randomUUID().toString().replace("-", "").substring(0, 20)
+            val reference =
+                UUID
+                    .randomUUID()
+                    .toString()
+                    .replace("-", "")
+                    .substring(0, 20)
             jdbcTemplate.update(
                 "INSERT INTO farms (id, user_id, cadastral_reference, verification_status) " +
                     "VALUES (?, ?, ?, 'UNVERIFIED')",

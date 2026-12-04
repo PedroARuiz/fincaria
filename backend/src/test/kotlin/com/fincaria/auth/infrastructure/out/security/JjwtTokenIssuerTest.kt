@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class JjwtTokenIssuerTest {
-
     private val secret = "test-only-jwt-secret-at-least-48-bytes-long-xxxxxx"
     private val issuer = JjwtTokenIssuer(signingKey = JwtSigningKey(secret), expirationSeconds = 3600)
 
@@ -15,11 +14,13 @@ class JjwtTokenIssuerTest {
     fun `issuing a token sets the subject and an expiration matching the configured seconds`() {
         val issuedToken = issuer.issue("user-id")
 
-        val claims = Jwts.parser()
-            .verifyWith(Keys.hmacShaKeyFor(secret.toByteArray()))
-            .build()
-            .parseSignedClaims(issuedToken.value)
-            .payload
+        val claims =
+            Jwts
+                .parser()
+                .verifyWith(Keys.hmacShaKeyFor(secret.toByteArray()))
+                .build()
+                .parseSignedClaims(issuedToken.value)
+                .payload
 
         assertEquals("user-id", claims.subject)
         assertEquals(3600, issuedToken.expiresInSeconds)
@@ -34,11 +35,12 @@ class JjwtTokenIssuerTest {
 
         assertTrue(
             runCatching {
-                Jwts.parser()
+                Jwts
+                    .parser()
                     .verifyWith(Keys.hmacShaKeyFor(otherSecret.toByteArray()))
                     .build()
                     .parseSignedClaims(issuedToken.value)
-            }.isFailure
+            }.isFailure,
         )
     }
 }

@@ -30,18 +30,18 @@ class FarmOutboxIntegrationTest(
     @Autowired private val jdbcTemplate: JdbcTemplate,
     @Autowired private val outboxJpaRepository: OutboxJpaRepository,
 ) : PostgreSQLTestContainer() {
-
     @Test
     fun `creating a farm writes a FarmRegistered event to the outbox`() {
         val userId = seedUser()
 
-        val farm = createFarm(
-            CreateFarmCommand(
-                userId = userId.toString(),
-                cadastralReference = CadastralReference(CADASTRAL_REFERENCE),
-                cropTypes = setOf(CropType.OLIVE),
-            ),
-        )
+        val farm =
+            createFarm(
+                CreateFarmCommand(
+                    userId = userId.toString(),
+                    cadastralReference = CadastralReference(CADASTRAL_REFERENCE),
+                    cropTypes = setOf(CropType.OLIVE),
+                ),
+            )
 
         // JpaRepository.save() does not flush, so push the pending INSERT to the
         // database before reading the raw row back through JdbcTemplate.

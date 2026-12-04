@@ -7,7 +7,9 @@ package com.fincaria.farms.domain
  * reverse) state is unrepresentable rather than guarded at runtime.
  */
 sealed interface CadastralVerification {
-    data class Verified(val details: CadastralDetails) : CadastralVerification
+    data class Verified(
+        val details: CadastralDetails,
+    ) : CadastralVerification
 
     data object Unverified : CadastralVerification
 }

@@ -9,7 +9,8 @@ class JjwtTokenParser(
     private val signingKey: JwtSigningKey,
 ) : TokenParser {
     override fun parse(token: String): String =
-        Jwts.parser()
+        Jwts
+            .parser()
             .verifyWith(signingKey.value)
             .build()
             .parseSignedClaims(token)

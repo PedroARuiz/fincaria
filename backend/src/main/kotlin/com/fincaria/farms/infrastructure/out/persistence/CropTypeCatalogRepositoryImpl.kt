@@ -13,8 +13,7 @@ class CropTypeCatalogRepositoryImpl(
     // the domain/application. The call comes from the use-case service (another
     // bean), so it goes through the Spring proxy and is intercepted.
     @Cacheable(CROP_TYPE_CATALOG_CACHE)
-    override fun findAll(): List<CropTypeCatalogEntry> =
-        cropTypeJpaRepository.findAllByOrderByDisplayOrderAsc().map { it.toDomain() }
+    override fun findAll(): List<CropTypeCatalogEntry> = cropTypeJpaRepository.findAllByOrderByDisplayOrderAsc().map { it.toDomain() }
 
     private fun CropTypeJpaEntity.toDomain(): CropTypeCatalogEntry =
         CropTypeCatalogEntry(

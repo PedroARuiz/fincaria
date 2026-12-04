@@ -37,7 +37,6 @@ class OutboxRelayIntegrationTest(
     @Autowired private val jdbcTemplate: JdbcTemplate,
     @Autowired private val objectMapper: ObjectMapper,
 ) : PostgreSQLTestContainer() {
-
     @Test
     fun `the relay publishes a pending event to kafka and marks it published`() {
         val eventId = UUID.randomUUID()
@@ -58,18 +57,23 @@ class OutboxRelayIntegrationTest(
         }
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted {
-            val marked = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM outbox WHERE id = ? AND published_at IS NOT NULL",
-                Int::class.java,
-                eventId,
-            )
+            val marked =
+                jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM outbox WHERE id = ? AND published_at IS NOT NULL",
+                    Int::class.java,
+                    eventId,
+                )
             assertThat(marked).isEqualTo(1)
         }
 
         jdbcTemplate.update("DELETE FROM outbox WHERE id = ?", eventId)
     }
 
-    private fun insertPendingEvent(eventId: UUID, aggregateId: String, payload: String) {
+    private fun insertPendingEvent(
+        eventId: UUID,
+        aggregateId: String,
+        payload: String,
+    ) {
         jdbcTemplate.update(
             "INSERT INTO outbox (id, aggregate_type, aggregate_id, event_type, payload, occurred_at) " +
                 "VALUES (?, 'Farm', ?, 'FarmRegistered', ?::jsonb, ?)",
@@ -104,8 +108,10 @@ class OutboxRelayIntegrationTest(
         throw AssertionError("No record with key $key received within the timeout")
     }
 
-    private fun headerValue(record: ConsumerRecord<String, String>, name: String): String =
-        String(record.headers().lastHeader(name).value())
+    private fun headerValue(
+        record: ConsumerRecord<String, String>,
+        name: String,
+    ): String = String(record.headers().lastHeader(name).value())
 
     private companion object {
         const val TOPIC = "farm-events"

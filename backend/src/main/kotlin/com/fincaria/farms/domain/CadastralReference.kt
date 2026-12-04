@@ -1,8 +1,9 @@
 package com.fincaria.farms.domain
 
 @JvmInline
-value class CadastralReference(val value: String) {
-
+value class CadastralReference(
+    val value: String,
+) {
     init {
         require(FORMAT_REGEX.matches(value)) { "Invalid cadastral reference format: $value" }
         require(hasValidCheckDigits(value)) { "Invalid cadastral reference checksum: $value" }
@@ -14,8 +15,7 @@ value class CadastralReference(val value: String) {
         private const val CHECK_DIGIT_ALPHABET = "MQWERTYUIOPASDFGHJKLBZX"
         private val WEIGHTS = intArrayOf(13, 15, 12, 5, 4, 17, 9, 21, 3, 7, 1)
 
-        private fun characterValue(char: Char): Int =
-            if (char.isDigit()) char.digitToInt() else ALPHABET.indexOf(char) + 1
+        private fun characterValue(char: Char): Int = if (char.isDigit()) char.digitToInt() else ALPHABET.indexOf(char) + 1
 
         private fun checkDigit(fragment: String): Char {
             val weightedSum = fragment.withIndex().sumOf { (index, char) -> WEIGHTS[index] * characterValue(char) }

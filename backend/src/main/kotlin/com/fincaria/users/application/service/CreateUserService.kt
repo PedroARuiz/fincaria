@@ -18,12 +18,13 @@ class CreateUserService(
         if (userRepository.existsByEmail(command.email)) {
             throw EmailAlreadyInUseException(command.email)
         }
-        val user = User(
-            id = UUID.randomUUID().toString(),
-            email = command.email,
-            name = command.name,
-            passwordHash = passwordHasher.hash(command.password),
-        )
+        val user =
+            User(
+                id = UUID.randomUUID().toString(),
+                email = command.email,
+                name = command.name,
+                passwordHash = passwordHasher.hash(command.password),
+            )
         return userRepository.save(user)
     }
 }

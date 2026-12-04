@@ -27,12 +27,10 @@ class SecurityConfig(
                 authorize.requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 authorize.requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
                 authorize.anyRequest().fullyAuthenticated()
-            }
-            .exceptionHandling { exceptions ->
+            }.exceptionHandling { exceptions ->
                 exceptions.authenticationEntryPoint(restAuthenticationEntryPoint)
                 exceptions.accessDeniedHandler(restAccessDeniedHandler)
-            }
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
+            }.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
         return http.build()
     }
 }

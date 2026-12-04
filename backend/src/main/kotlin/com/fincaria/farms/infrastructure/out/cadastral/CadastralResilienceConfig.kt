@@ -29,15 +29,17 @@ class CadastralResilienceConfig {
 
     @Bean
     fun circuitBreakerRegistry(meterRegistry: MeterRegistry): CircuitBreakerRegistry {
-        val config = CircuitBreakerConfig.custom()
-            .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
-            .slidingWindowSize(10)
-            .minimumNumberOfCalls(5)
-            .failureRateThreshold(50f)
-            .waitDurationInOpenState(Duration.ofSeconds(10))
-            .permittedNumberOfCallsInHalfOpenState(3)
-            .automaticTransitionFromOpenToHalfOpenEnabled(true)
-            .build()
+        val config =
+            CircuitBreakerConfig
+                .custom()
+                .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
+                .slidingWindowSize(10)
+                .minimumNumberOfCalls(5)
+                .failureRateThreshold(50f)
+                .waitDurationInOpenState(Duration.ofSeconds(10))
+                .permittedNumberOfCallsInHalfOpenState(3)
+                .automaticTransitionFromOpenToHalfOpenEnabled(true)
+                .build()
         val registry = CircuitBreakerRegistry.of(config)
         TaggedCircuitBreakerMetrics.ofCircuitBreakerRegistry(registry).bindTo(meterRegistry)
         return registry
@@ -45,11 +47,13 @@ class CadastralResilienceConfig {
 
     @Bean
     fun retryRegistry(meterRegistry: MeterRegistry): RetryRegistry {
-        val config = RetryConfig.custom<Any>()
-            .maxAttempts(3)
-            .waitDuration(Duration.ofMillis(200))
-            .retryExceptions(CadastralApiException::class.java)
-            .build()
+        val config =
+            RetryConfig
+                .custom<Any>()
+                .maxAttempts(3)
+                .waitDuration(Duration.ofMillis(200))
+                .retryExceptions(CadastralApiException::class.java)
+                .build()
         val registry = RetryRegistry.of(config)
         TaggedRetryMetrics.ofRetryRegistry(registry).bindTo(meterRegistry)
         return registry

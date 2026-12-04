@@ -22,15 +22,15 @@ import org.junit.jupiter.api.assertThrows
 import java.util.UUID
 
 class CreateFarmServiceTest {
-
     val farmRepository: FarmRepository = mockk()
     val cadastralRegistry: CadastralRegistry = mockk()
     val farmWriter: FarmWriter = mockk()
-    val service = CreateFarmService(
-        farmRepository = farmRepository,
-        cadastralRegistry = cadastralRegistry,
-        farmWriter = farmWriter,
-    )
+    val service =
+        CreateFarmService(
+            farmRepository = farmRepository,
+            cadastralRegistry = cadastralRegistry,
+            farmWriter = farmWriter,
+        )
 
     @BeforeEach
     fun setup() {
@@ -100,10 +100,11 @@ class CreateFarmServiceTest {
     companion object {
         val cadastralReference = CadastralReference("7837301VG8173B0001TT")
         val cadastralDetails = CadastralDetails(municipality = "Town", province = "Province", areaHectares = 12.5)
-        val command = CreateFarmCommand(
-            userId = UUID.randomUUID().toString(),
-            cadastralReference = cadastralReference,
-            cropTypes = setOf(CropType.OLIVE),
-        )
+        val command =
+            CreateFarmCommand(
+                userId = UUID.randomUUID().toString(),
+                cadastralReference = cadastralReference,
+                cropTypes = setOf(CropType.OLIVE),
+            )
     }
 }

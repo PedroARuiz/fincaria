@@ -22,5 +22,8 @@ interface OutboxJpaRepository : JpaRepository<OutboxJpaEntity, UUID> {
     @Modifying
     @Transactional
     @Query("UPDATE OutboxJpaEntity o SET o.publishedAt = :publishedAt WHERE o.id IN :ids")
-    fun markPublished(@Param("ids") ids: Collection<UUID>, @Param("publishedAt") publishedAt: Instant)
+    fun markPublished(
+        @Param("ids") ids: Collection<UUID>,
+        @Param("publishedAt") publishedAt: Instant,
+    )
 }

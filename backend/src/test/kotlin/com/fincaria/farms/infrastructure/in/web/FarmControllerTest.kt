@@ -17,19 +17,27 @@ import java.util.UUID
 class FarmControllerTest(
     @Autowired context: WebApplicationContext,
 ) : PostgreSQLTestContainer() {
-    private val mockMvc = MockMvcTester.from(context) { it.apply<DefaultMockMvcBuilder>(springSecurity()); it.build() }
+    private val mockMvc =
+        MockMvcTester.from(context) {
+            it.apply<DefaultMockMvcBuilder>(springSecurity())
+            it.build()
+        }
 
     /** Registers a new user and logs in, returning a valid Bearer token for them. */
     private fun registerAndLogIn(): String {
         val email = "pedro-${UUID.randomUUID()}@example.com"
         val password = "super-secret"
 
-        mockMvc.post().uri("/api/v1/users")
+        mockMvc
+            .post()
+            .uri("/api/v1/users")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"name":"Pedro","email":"$email","password":"$password"}""")
             .exchange()
 
-        return mockMvc.post().uri("/api/v1/auth/login")
+        return mockMvc
+            .post()
+            .uri("/api/v1/auth/login")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"email":"$email","password":"$password"}""")
             .exchange()
@@ -40,11 +48,14 @@ class FarmControllerTest(
     fun `creating a farm with valid data returns 201 with the created farm`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.post().uri("/api/v1/farms")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"cadastralReference":"7837301VG8173B0001TT","cropTypes":["OLIVE"]}""")
-            .exchange()
+        val result =
+            mockMvc
+                .post()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"cadastralReference":"7837301VG8173B0001TT","cropTypes":["OLIVE"]}""")
+                .exchange()
 
         assertThat(result)
             .hasStatus(201)
@@ -62,11 +73,14 @@ class FarmControllerTest(
     fun `creating a farm with an invalid cadastral reference returns 400`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.post().uri("/api/v1/farms")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"cadastralReference":"7837301VG8173B0001T","cropTypes":["OLIVE"]}""")
-            .exchange()
+        val result =
+            mockMvc
+                .post()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"cadastralReference":"7837301VG8173B0001T","cropTypes":["OLIVE"]}""")
+                .exchange()
 
         assertThat(result)
             .hasStatus(400)
@@ -76,14 +90,17 @@ class FarmControllerTest(
     fun `creating a farm with a cadastral reference already in use returns 409`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.post().uri("/api/v1/farms")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"cadastralReference":"4A08169P03PRAT0001LR","cropTypes":["OLIVE"]}""")
-            .let {
-                it.exchange()
-                it.exchange()
-            }
+        val result =
+            mockMvc
+                .post()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"cadastralReference":"4A08169P03PRAT0001LR","cropTypes":["OLIVE"]}""")
+                .let {
+                    it.exchange()
+                    it.exchange()
+                }
 
         assertThat(result)
             .hasStatus(409)
@@ -93,16 +110,21 @@ class FarmControllerTest(
     fun `listing farms for a user returns 200 with the user's farms`() {
         val token = registerAndLogIn()
 
-        mockMvc.post().uri("/api/v1/farms")
+        mockMvc
+            .post()
+            .uri("/api/v1/farms")
             .header("Authorization", "Bearer $token")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"cadastralReference":"1234567AB1234C0002PD","cropTypes":["OLIVE"]}""")
             .exchange()
 
-        val result = mockMvc.get().uri("/api/v1/farms")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(200)
@@ -116,11 +138,14 @@ class FarmControllerTest(
     fun `creating a farm with no crop types returns 400`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.post().uri("/api/v1/farms")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"cadastralReference":"9637302VG8173B0003SU","cropTypes":[]}""")
-            .exchange()
+        val result =
+            mockMvc
+                .post()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"cadastralReference":"9637302VG8173B0003SU","cropTypes":[]}""")
+                .exchange()
 
         assertThat(result)
             .hasStatus(400)
@@ -130,16 +155,21 @@ class FarmControllerTest(
     fun `listing farms for a user filtered by an existing crop type returns 200 with matching farms`() {
         val token = registerAndLogIn()
 
-        mockMvc.post().uri("/api/v1/farms")
+        mockMvc
+            .post()
+            .uri("/api/v1/farms")
             .header("Authorization", "Bearer $token")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"cadastralReference":"2234567AB1234C0005EH","cropTypes":["OLIVE"]}""")
             .exchange()
 
-        val result = mockMvc.get().uri("/api/v1/farms?cropType=OLIVE")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms?cropType=OLIVE")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(200)
@@ -153,10 +183,13 @@ class FarmControllerTest(
     fun `listing farms for a user filtered by an invalid crop type returns 400`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.get().uri("/api/v1/farms?cropType=INVALID")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms?cropType=INVALID")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(400)
@@ -167,28 +200,37 @@ class FarmControllerTest(
         val token = registerAndLogIn()
 
         listOf("1111167AB1234C0010FK", "2222267AB1234C0011KL", "3333367AB1234C0012XB").forEach { reference ->
-            mockMvc.post().uri("/api/v1/farms")
+            mockMvc
+                .post()
+                .uri("/api/v1/farms")
                 .header("Authorization", "Bearer $token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""{"cadastralReference":"$reference","cropTypes":["OLIVE"]}""")
                 .exchange()
         }
 
-        val result = mockMvc.get().uri("/api/v1/farms?page=0&size=2")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms?page=0&size=2")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(200)
             .bodyJson()
-            .extractingPath("$.content").asArray().hasSize(2)
+            .extractingPath("$.content")
+            .asArray()
+            .hasSize(2)
         assertThat(result)
             .bodyJson()
-            .extractingPath("$.totalElements").isEqualTo(3)
+            .extractingPath("$.totalElements")
+            .isEqualTo(3)
         assertThat(result)
             .bodyJson()
-            .extractingPath("$.totalPages").isEqualTo(2)
+            .extractingPath("$.totalPages")
+            .isEqualTo(2)
     }
 
     @Test
@@ -196,17 +238,22 @@ class FarmControllerTest(
         val token = registerAndLogIn()
 
         listOf("4444467AB1234C0013EZ", "5555567AB1234C0014UX").forEach { reference ->
-            mockMvc.post().uri("/api/v1/farms")
+            mockMvc
+                .post()
+                .uri("/api/v1/farms")
                 .header("Authorization", "Bearer $token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""{"cadastralReference":"$reference","cropTypes":["OLIVE"]}""")
                 .exchange()
         }
 
-        val result = mockMvc.get().uri("/api/v1/farms?sort=cadastralReference,desc")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms?sort=cadastralReference,desc")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(200)
@@ -219,10 +266,13 @@ class FarmControllerTest(
     fun `listing farms for a user with an unsupported sort field returns 400`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.get().uri("/api/v1/farms?sort=unknown,asc")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms?sort=unknown,asc")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(400)
@@ -232,10 +282,13 @@ class FarmControllerTest(
     fun `listing farms for a user with no farms returns 200 with an empty list`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.get().uri("/api/v1/farms")
-            .header("Authorization", "Bearer $token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer $token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(200)
@@ -247,27 +300,35 @@ class FarmControllerTest(
 
     @Test
     fun `listing farms without a token returns 401`() {
-        val result = mockMvc.get().uri("/api/v1/farms")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(401)
             .bodyJson()
-            .extractingPath("$.message").isEqualTo("Full authentication is required to access this resource")
+            .extractingPath("$.message")
+            .isEqualTo("Full authentication is required to access this resource")
     }
 
     @Test
     fun `listing farms with an invalid token returns 401`() {
-        val result = mockMvc.get().uri("/api/v1/farms")
-            .header("Authorization", "Bearer not-a-valid-token")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer not-a-valid-token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(401)
             .bodyJson()
-            .extractingPath("$.message").isEqualTo("Full authentication is required to access this resource")
+            .extractingPath("$.message")
+            .isEqualTo("Full authentication is required to access this resource")
     }
 
     @Test
@@ -275,16 +336,21 @@ class FarmControllerTest(
         val ownToken = registerAndLogIn()
         val otherToken = registerAndLogIn()
 
-        mockMvc.post().uri("/api/v1/farms")
+        mockMvc
+            .post()
+            .uri("/api/v1/farms")
             .header("Authorization", "Bearer $otherToken")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"cadastralReference":"6666667AB1234C0015WQ","cropTypes":["OLIVE"]}""")
             .exchange()
 
-        val result = mockMvc.get().uri("/api/v1/farms")
-            .header("Authorization", "Bearer $ownToken")
-            .contentType(MediaType.APPLICATION_JSON)
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/farms")
+                .header("Authorization", "Bearer $ownToken")
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange()
 
         assertThat(result)
             .hasStatus(200)

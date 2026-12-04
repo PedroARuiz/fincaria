@@ -26,23 +26,26 @@ class CreateFarmService(
         // call: run it here, outside the transaction, so no database connection
         // is held open while it waits.
         val details = cadastralRegistry.lookup(command.cadastralReference)
-        val verification = details
-            ?.let { CadastralVerification.Verified(it) }
-            ?: CadastralVerification.Unverified
-        val farm = Farm(
-            id = UUID.randomUUID().toString(),
-            userId = command.userId,
-            cadastralReference = command.cadastralReference,
-            cropTypes = command.cropTypes,
-            cadastralVerification = verification,
-        )
-        val event = FarmRegistered(
-            farmId = farm.id,
-            userId = farm.userId,
-            cadastralReference = farm.cadastralReference.value,
-            cropTypes = farm.cropTypes,
-            occurredAt = Instant.now(),
-        )
+        val verification =
+            details
+                ?.let { CadastralVerification.Verified(it) }
+                ?: CadastralVerification.Unverified
+        val farm =
+            Farm(
+                id = UUID.randomUUID().toString(),
+                userId = command.userId,
+                cadastralReference = command.cadastralReference,
+                cropTypes = command.cropTypes,
+                cadastralVerification = verification,
+            )
+        val event =
+            FarmRegistered(
+                farmId = farm.id,
+                userId = farm.userId,
+                cadastralReference = farm.cadastralReference.value,
+                cropTypes = farm.cropTypes,
+                occurredAt = Instant.now(),
+            )
         return farmWriter.save(farm = farm, event = event)
     }
 }

@@ -5,8 +5,8 @@ import com.fincaria.farms.domain.CadastralReference
 import com.fincaria.farms.domain.CadastralVerification
 import com.fincaria.farms.domain.CropType
 import com.fincaria.farms.domain.Farm
-import com.fincaria.shared.application.PagedResult
 import com.fincaria.shared.application.PageRequest
+import com.fincaria.shared.application.PagedResult
 import com.fincaria.shared.application.SortDirection
 import io.mockk.every
 import io.mockk.mockk
@@ -24,13 +24,14 @@ class GetUserFarmsServiceTest {
     fun `delegates to the repository with the given filter and page request`() {
         val userId = UUID.randomUUID().toString()
         val pageRequest = PageRequest(page = 1, size = 5, sortBy = "cadastralReference", sortDirection = SortDirection.DESC)
-        val expected = PagedResult(
-            content = listOf(farm(userId)),
-            page = 1,
-            size = 5,
-            totalElements = 6L,
-            totalPages = 2,
-        )
+        val expected =
+            PagedResult(
+                content = listOf(farm(userId)),
+                page = 1,
+                size = 5,
+                totalElements = 6L,
+                totalPages = 2,
+            )
         every { farmRepository.getUserFarms(userId, CropType.OLIVE, pageRequest) } returns expected
 
         val result = service(userId = userId, cropType = CropType.OLIVE, pageRequest = pageRequest)
@@ -60,11 +61,12 @@ class GetUserFarmsServiceTest {
         verify(exactly = 0) { farmRepository.getUserFarms(any(), any(), any()) }
     }
 
-    private fun farm(userId: String) = Farm(
-        id = UUID.randomUUID().toString(),
-        userId = userId,
-        cadastralReference = CadastralReference("7837301VG8173B0001TT"),
-        cropTypes = setOf(CropType.OLIVE),
-        cadastralVerification = CadastralVerification.Unverified,
-    )
+    private fun farm(userId: String) =
+        Farm(
+            id = UUID.randomUUID().toString(),
+            userId = userId,
+            cadastralReference = CadastralReference("7837301VG8173B0001TT"),
+            cropTypes = setOf(CropType.OLIVE),
+            cadastralVerification = CadastralVerification.Unverified,
+        )
 }

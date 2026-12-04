@@ -28,10 +28,11 @@ class ResilientCadastralRegistry(
     private val log = LoggerFactory.getLogger(javaClass)
 
     override fun lookup(reference: CadastralReference): CadastralDetails? {
-        val decorated = CircuitBreaker.decorateSupplier(
-            cadastralCircuitBreaker,
-            Retry.decorateSupplier(cadastralRetry, Supplier { client.fetch(reference) }),
-        )
+        val decorated =
+            CircuitBreaker.decorateSupplier(
+                cadastralCircuitBreaker,
+                Retry.decorateSupplier(cadastralRetry, Supplier { client.fetch(reference) }),
+            )
         return try {
             decorated.get()
         } catch (e: CallNotPermittedException) {

@@ -17,19 +17,27 @@ import java.util.UUID
 class CropTypeControllerTest(
     @Autowired context: WebApplicationContext,
 ) : PostgreSQLTestContainer() {
-    private val mockMvc = MockMvcTester.from(context) { it.apply<DefaultMockMvcBuilder>(springSecurity()); it.build() }
+    private val mockMvc =
+        MockMvcTester.from(context) {
+            it.apply<DefaultMockMvcBuilder>(springSecurity())
+            it.build()
+        }
 
     /** Registers a new user and logs in, returning a valid Bearer token for them. */
     private fun registerAndLogIn(): String {
         val email = "pedro-${UUID.randomUUID()}@example.com"
         val password = "super-secret"
 
-        mockMvc.post().uri("/api/v1/users")
+        mockMvc
+            .post()
+            .uri("/api/v1/users")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"name":"Pedro","email":"$email","password":"$password"}""")
             .exchange()
 
-        return mockMvc.post().uri("/api/v1/auth/login")
+        return mockMvc
+            .post()
+            .uri("/api/v1/auth/login")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""{"email":"$email","password":"$password"}""")
             .exchange()
@@ -40,9 +48,12 @@ class CropTypeControllerTest(
     fun `getting the crop type catalog returns 200 with the seeded entries`() {
         val token = registerAndLogIn()
 
-        val result = mockMvc.get().uri("/api/v1/crop-types")
-            .header("Authorization", "Bearer $token")
-            .exchange()
+        val result =
+            mockMvc
+                .get()
+                .uri("/api/v1/crop-types")
+                .header("Authorization", "Bearer $token")
+                .exchange()
 
         assertThat(result)
             .hasStatus(200)
@@ -68,12 +79,19 @@ class CropTypeControllerTest(
         val token = registerAndLogIn()
         // Two reads so the cache both populates (miss) and serves (hit).
         repeat(2) {
-            mockMvc.get().uri("/api/v1/crop-types")
+            mockMvc
+                .get()
+                .uri("/api/v1/crop-types")
                 .header("Authorization", "Bearer $token")
                 .exchange()
         }
 
-        val metrics = mockMvc.get().uri("/actuator/prometheus").exchange().response.contentAsString
+        val metrics =
+            mockMvc
+                .get()
+                .uri("/actuator/prometheus")
+                .exchange()
+                .response.contentAsString
 
         assertThat(metrics).contains("cache_gets_total")
         assertThat(metrics).contains("cache=\"cropTypeCatalog\"")

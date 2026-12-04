@@ -11,7 +11,10 @@ import java.util.UUID
 interface FarmJpaRepository : JpaRepository<FarmJpaEntity, UUID> {
     fun existsByCadastralReference(cadastralReference: String): Boolean
 
-    fun findByUserId(userId: UUID, pageable: Pageable): Page<FarmJpaEntity>
+    fun findByUserId(
+        userId: UUID,
+        pageable: Pageable,
+    ): Page<FarmJpaEntity>
 
     @Query("SELECT f FROM FarmJpaEntity f WHERE f.userId = :userId AND :cropType MEMBER OF f.cropTypes")
     fun findByUserIdAndCropType(
