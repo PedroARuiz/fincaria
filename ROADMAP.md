@@ -33,7 +33,7 @@ tracked purely by milestone and its dependencies.
 | 6 | Observability & resilience | Logging, metrics, tracing, circuit breakers | ✅ Done |
 | 7 | Caching & performance | Redis, query optimization, load testing | ✅ Done |
 | 8 | Messaging & event-driven architecture | Kafka/RabbitMQ, domain events, outbox | ✅ Done |
-| 9 | Containerization & CI/CD | Docker, pipelines, quality gates | ⬜ Not started |
+| 9 | Containerization & CI/CD | Docker, pipelines, quality gates | ✅ Done |
 | 10 | Cloud deployment & infrastructure | IaC, managed services, environments | ⬜ Not started |
 | 11 | Microservices & advanced architecture | Service boundaries, DDD, sagas | ⬜ Not started |
 | 12 | Professional polish & job readiness | System design, portfolio, interview prep | ⬜ Not started |
@@ -384,6 +384,23 @@ Testcontainers for the broker.
 ---
 
 ## Milestone 9 — Containerization & CI/CD
+
+**Completed:** a multi-stage `Dockerfile` builds the app with Gradle and runs it
+on a slim non-root JRE image, exploiting Spring Boot 4's layered `extract
+--layers` so dependency layers cache independently from application code (Boot 4
+yields a plain Class-Path jar, so the entrypoint is `java -jar backend.jar`, not
+`JarLauncher`). `docker-compose.yml` runs the full stack — app + Postgres/PostGIS
++ Redis + Kafka — with one `docker compose up`, verified end-to-end. A GitHub
+Actions pipeline runs two jobs: a **quality-gates** job (ktlint, detekt, tests +
+JaCoCo coverage ≥85%, all integration tests on Testcontainers) and a
+**build-and-scan** job that builds the image and scans it with **Trivy**
+(HIGH/CRITICAL, `--ignore-unfixed`, failing the build on any finding). Trivy
+initially flagged three HIGH CVEs in Kafka's transitive codec jars, remediated by
+forcing patched `lz4-java` (1.11.4) and `snappy-java` (1.1.10.9) via a Gradle
+`constraints` block — confirmed clean both locally and in CI. Dependabot watches
+the Gradle and `github-actions` ecosystems for future advisories, and ADR-0009
+records the containerization and CI/CD decisions. The pipeline is green
+end-to-end; versioned image publication to GHCR is wired and gated to tag pushes.
 
 **Concepts:** Docker fundamentals, multi-stage builds, image size/layer
 caching, docker-compose for a full local stack, CI/CD pipeline design,
