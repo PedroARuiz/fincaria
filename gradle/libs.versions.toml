@@ -9,7 +9,7 @@ resilience4j = "2.3.0"
 ktlint-gradle = "14.2.0"
 detekt = "1.23.8"
 lz4-java = "1.11.4"
-snappy-java = "1.1.10.9"
+snappy-java = "1.1.10.12"
 
 [libraries]
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
