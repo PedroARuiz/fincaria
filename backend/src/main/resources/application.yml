@@ -32,6 +32,12 @@ spring:
       acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      # Start from the earliest offset the first time a group subscribes, so a
+      # consumer that comes up after events were published still sees them.
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
 management:
   endpoints:
@@ -81,3 +87,12 @@ fincaria:
       topic: farm-events
       topic-partitions: 3
       topic-replicas: 1
+  crophistory:
+    consumer:
+      # Toggles the crop-history Kafka consumer. Disabled in the `test` profile
+      # so context tests don't start a listener or need a broker; the consumer's
+      # own integration test re-enables it and provides a Kafka container.
+      enabled: ${CROPHISTORY_CONSUMER_ENABLED:true}
+      # Consumer group of the crop-history context. Its own group means it gets
+      # every farm event independently of any other consumer group on the topic.
+      group-id: crop-history

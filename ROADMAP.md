@@ -32,7 +32,7 @@ tracked purely by milestone and its dependencies.
 | 5 | Security | AuthN/AuthZ, Spring Security, JWT/OAuth2 | ✅ Done |
 | 6 | Observability & resilience | Logging, metrics, tracing, circuit breakers | ✅ Done |
 | 7 | Caching & performance | Redis, query optimization, load testing | ✅ Done |
-| 8 | Messaging & event-driven architecture | Kafka/RabbitMQ, domain events, outbox | ⬜ Not started |
+| 8 | Messaging & event-driven architecture | Kafka/RabbitMQ, domain events, outbox | ✅ Done |
 | 9 | Containerization & CI/CD | Docker, pipelines, quality gates | ⬜ Not started |
 | 10 | Cloud deployment & infrastructure | IaC, managed services, environments | ⬜ Not started |
 | 11 | Microservices & advanced architecture | Service boundaries, DDD, sagas | ⬜ Not started |
@@ -336,7 +336,34 @@ documented before/after performance comparison exists.
 
 ---
 
-## Milestone 8 — Messaging & event-driven architecture
+## Milestone 8 — Messaging & event-driven architecture ✅ Done
+
+**Completed:** a single-node Kafka (KRaft, no ZooKeeper) broker runs in
+docker-compose with topic auto-creation disabled, and ADR-0007 records the
+Kafka-vs-RabbitMQ decision. Creating a farm emits a `FarmRegistered` domain
+event through the **transactional outbox pattern**: `CreateFarmService` runs
+the external cadastral lookup outside the transaction, then `FarmWriter`
+persists the farm row and the outbox row in one transaction (the atomic write
+that removes the farm/broker dual-write problem), and a scheduled `OutboxRelay`
+polls unpublished rows and publishes them to Kafka with `acks=all`, keyed by
+aggregate id so one farm's events stay ordered on a partition — publishing
+before marking, an at-least-once guarantee that makes consumers need to be
+idempotent. ADR-0008 pins the event serialization (plain JSON, additive
+versioning) and a contract test freezes the `FarmRegistered` payload shape. A
+second bounded context, `crophistory`, consumes the event: a flag-gated
+`@KafkaListener` filters by the `event-type` header (so new event types are
+additive, never a parse failure), deserializes an inbound `FarmRegisteredMessage`
+that ignores unknown properties (forward compatibility), and initializes an
+empty production log for the farm. The consumer is idempotent by construction —
+an `INSERT ... ON CONFLICT (farm_id) DO NOTHING` resolves the at-least-once
+redelivery (and any consumer race) atomically in the database — and the two
+contexts stay decoupled, meeting only on the `farm-events` topic with no shared
+tables or cross-context foreign key, which is what will let `crophistory` be
+extracted into its own service later (Milestone 11). Integration tests against
+Testcontainers cover both ends: the relay publishes a pending event to a real
+broker and marks it published, and the consumer turns a published event into a
+production log without duplicating it on redelivery (a sentinel event provides a
+deterministic ordering barrier for the idempotency assertion).
 
 **Concepts:** synchronous vs. asynchronous communication, message brokers
 (Kafka or RabbitMQ), domain events, eventual consistency, the outbox
