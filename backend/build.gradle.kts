@@ -16,12 +16,16 @@ repositories {
 
 dependencies {
     constraints {
-        // Force patched versions of Kafka's compression codecs, which arrive
-        // transitively via kafka-clients with known HIGH vulnerabilities:
-        //   lz4-java  1.11.2 -> 1.11.4  (CVE-2026-106451)
-        //   snappy-java 1.1.10.7 -> 1.1.10.9 (CVE-2026-108106, CVE-2026-93451)
-        // Constraints only raise the version when the dependency is present;
-        // they never add it as a direct dependency.
+        // Force patched versions of Kafka's compression codecs. kafka-clients
+        // (via the Spring Boot BOM) still pulls these transitively at versions
+        // with known HIGH vulnerabilities:
+        //   lz4-java    1.11.2  (CVE-2026-106451)
+        //   snappy-java 1.1.10.7 (CVE-2026-108106, CVE-2026-93451)
+        // These constraints raise them to the patched catalog versions below,
+        // which Dependabot keeps current. A constraint only raises an
+        // already-present dependency; it never adds it as a direct one.
+        // Removing this block lets Gradle fall back to the vulnerable transitive
+        // versions, so the Trivy image scan would fail again.
         implementation(libs.lz4.java)
         implementation(libs.snappy.java)
     }
