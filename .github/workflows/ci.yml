@@ -1,11 +1,14 @@
 name: CI
 
-# Runs the quality gates on every branch push and PR, builds and scans the
-# Docker image on every run, and publishes a versioned image to GHCR only when a
-# SemVer tag (vX.Y.Z) is pushed.
+# Runs the quality gates and image build/scan on pull requests and on pushes to
+# main, and additionally publishes a versioned image to GHCR when a SemVer tag
+# (vX.Y.Z) is pushed. Pushes to non-main branches are intentionally not built
+# here: branch work is validated through its pull request, which avoids running
+# the pipeline twice for the same commit (push + PR) and the upstream rate-limit
+# (HTTP 429) bursts that duplicate concurrent builds caused.
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     tags: ["v*"]
   pull_request:
     branches: [main]
