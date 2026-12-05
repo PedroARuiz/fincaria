@@ -1,5 +1,7 @@
 # Fincaria
 
+[![CI](https://github.com/PedroARuiz/fincaria/actions/workflows/ci.yml/badge.svg)](https://github.com/PedroARuiz/fincaria/actions/workflows/ci.yml)
+
 Fincaria helps individual landowners register their agricultural plots by official cadastral reference and manage their crops with AI-powered agronomic guidance.
 
 ## Motivation
@@ -21,18 +23,38 @@ None of these have been implemented yet; they describe the long-term direction o
 
 ## Project status
 
-Fincaria is in early development, built incrementally as a self-directed path into backend development. Milestones 0–7 are complete: a hexagonal Spring Boot service with `users`, `farms`, and `auth` bounded contexts, PostgreSQL persistence via Flyway, a full test suite (unit + integration, with an enforced coverage threshold), a versioned, documented REST API, JWT-based authentication protecting every endpoint except registration and login, an observability & resilience layer (structured JSON logging, OpenTelemetry trace propagation, Prometheus metrics with Grafana dashboards, and a Resilience4j retry + circuit breaker around a simulated external dependency that degrades gracefully), and a caching & performance pass (the crop-type catalog cached in Redis via Spring Cache with hit/miss metrics, the farms-listing N+1 fixed with DB-side pagination and batch fetching, and a k6 load test documenting an ~88× throughput improvement). See [ROADMAP.md](./ROADMAP.md) for the current milestone and what's planned next.
+Fincaria is in early development, built incrementally as a self-directed path into backend development. Milestones 0–9 are complete: a hexagonal Spring Boot service with `users`, `farms`, and `auth` bounded contexts, PostgreSQL persistence via Flyway, a full test suite (unit + integration, with an enforced coverage threshold), a versioned, documented REST API, JWT-based authentication protecting every endpoint except registration and login, an observability & resilience layer (structured JSON logging, OpenTelemetry trace propagation, Prometheus metrics with Grafana dashboards, and a Resilience4j retry + circuit breaker around a simulated external dependency that degrades gracefully), a caching & performance pass (the crop-type catalog cached in Redis via Spring Cache with hit/miss metrics, the farms-listing N+1 fixed with DB-side pagination and batch fetching, and a k6 load test documenting an ~88× throughput improvement), an event-driven messaging layer (Kafka with the transactional outbox pattern — creating a farm emits a `FarmRegistered` event that a `crophistory` context consumes to initialize a production log), and a containerization & CI/CD setup (a multi-stage Docker image, the full stack via `docker compose`, a GitHub Actions pipeline with ktlint/detekt/test/coverage gates and Trivy image scanning, Dependabot with auto-merge for routine updates, and SemVer-tagged images published to GHCR). See [ROADMAP.md](./ROADMAP.md) for the current milestone and what's planned next.
 
 ## Running locally
 
-1. Start the local stack (Postgres, Redis, Prometheus, Grafana): `docker compose up -d`.
-2. Run the app: `./gradlew bootRun`.
+1. Bring up the **full stack** — the app plus Postgres, Redis, Kafka,
+   Prometheus and Grafana — with one command: `docker compose up -d`.
+2. To develop from source instead, start only the infrastructure
+   (`docker compose up -d db redis kafka prometheus grafana`) and run the app
+   with `./gradlew bootRun`.
 3. The API is served at `http://localhost:8080/api/v1/...`; interactive
    docs are at `http://localhost:8080/swagger-ui/index.html` (raw OpenAPI
    spec at `/v3/api-docs`).
 
 Run the test suite with `./gradlew check` (unit tests, Testcontainers-backed
 integration tests, and a JaCoCo coverage check).
+
+### Container image & releases
+
+The backend is packaged as a multi-stage Docker image and published to GitHub
+Container Registry (`ghcr.io/pedroaruiz/fincaria`). Pushing a SemVer git tag
+runs the pipeline and publishes the image under `X.Y.Z`, `X.Y` and `latest`
+tags:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+docker pull ghcr.io/pedroaruiz/fincaria:0.1.0   # authenticate if the package is private
+```
+
+Pushes to `main` build and scan the image but do **not** publish it — releases
+are deliberate and tag-driven. See
+[ADR-0009](./docs/adr/0009-containerization-and-ci-cd.md) for the full
+containerization and CI/CD rationale.
 
 ## Tech stack
 
@@ -45,12 +67,12 @@ integration tests, and a JaCoCo coverage check).
 - **Security:** Spring Security, JWT (jjwt), BCrypt password hashing
 - **Observability & resilience:** Micrometer, Prometheus, Grafana, OpenTelemetry, Resilience4j
 - **Caching & performance:** Redis (Spring Cache), JPA batch fetching, k6 load testing
+- **Messaging:** Apache Kafka (Spring Kafka), transactional outbox pattern
+- **Containerization & CI/CD:** Docker (multi-stage), docker-compose, GitHub Actions, GHCR, ktlint, detekt, Trivy, Dependabot
 
 ### Planned
 
 Each item maps to a milestone in [ROADMAP.md](./ROADMAP.md):
 
 - **Geospatial data:** PostGIS, once a migration actually needs geometry (follow-up to Milestone 2)
-- **Messaging:** Kafka or RabbitMQ — Milestone 8
-- **Containerization & CI/CD:** Docker, GitHub Actions, GHCR, ktlint, detekt — Milestone 9
 - **Infrastructure:** Terraform, Kubernetes / Fly.io / Render — Milestone 10

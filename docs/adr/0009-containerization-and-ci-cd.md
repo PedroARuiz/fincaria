@@ -33,7 +33,11 @@ which is a deliberate input.
    tests (JUnit + Testcontainers) and JaCoCo coverage verification (≥85%) as
    **separate steps** for per-gate visibility; cheap thanks to Gradle's
    configuration/build cache. An `image` job builds the Docker image and scans
-   it on every run.
+   it on every run. The pipeline triggers on pull requests and on pushes to
+   `main` (plus tags), **not** on every branch push: branch work is validated
+   through its PR, which avoids running the pipeline twice for the same commit
+   and the upstream rate-limit (HTTP 429) bursts that duplicate concurrent
+   builds caused.
 
 4. **Supply-chain security.** **Dependabot** opens weekly update PRs (Gradle
    catalog + Actions); **Trivy** scans the built image and **fails on
@@ -41,8 +45,23 @@ which is a deliberate input.
    base-image CVEs don't block.
 
 5. **Release strategy: SemVer tags → GHCR.** Pushing a `vX.Y.Z` git tag
-   publishes a versioned image to GHCR (`{{version}}` and `{{major}}.{{minor}}`).
-   `main` does **not** publish an image — releases are deliberate, tag-driven.
+   publishes a versioned image to GHCR (`{{version}}`, `{{major}}.{{minor}}` and
+   `latest`). `main` does **not** publish an image — releases are deliberate,
+   tag-driven.
+
+6. **`main` is protected.** The `Quality gates` and `Build & scan image` checks
+   are required status checks on `main`, so changes merge only once CI is green.
+   Administrators are exempt (`enforce_admins` off) so maintenance can land
+   directly, while routine changes — including every Dependabot PR — go through
+   a pull request.
+
+7. **Dependabot auto-merge for routine updates.** A dedicated workflow enables
+   GitHub auto-merge on Dependabot PRs for **patch and minor** updates (including
+   the grouped `minor-and-patch` PR), so they merge themselves once the required
+   checks pass. **Major** updates still open a PR but wait for manual review,
+   since they may be breaking. Auto-merge is a workflow concern, not a
+   `dependabot.yml` setting, and only waits for CI because of the branch
+   protection in (6).
 
 ## Alternatives considered
 
