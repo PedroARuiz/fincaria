@@ -1,0 +1,40 @@
+name: Dependabot auto-merge
+
+# Enables GitHub auto-merge on Dependabot pull requests for patch and minor
+# updates, so they merge automatically once the required CI checks on main pass.
+# Major updates are intentionally excluded: they open a PR but wait for a human
+# to review and merge, since they may contain breaking changes.
+#
+# Auto-merge only waits for CI because main has a branch protection rule marking
+# the "Quality gates" and "Build & scan image" checks as required; without that,
+# a PR would merge immediately instead of waiting.
+on: pull_request
+
+# Grant the token the writes needed to enable auto-merge. For Dependabot-triggered
+# runs the token is read-only unless these permissions are declared here.
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    runs-on: ubuntu-latest
+    # Only act on PRs authored by Dependabot.
+    if: github.actor == 'dependabot[bot]'
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Enable auto-merge for patch and minor updates only. For the grouped
+      # "minor-and-patch" PR, fetch-metadata reports the highest bump in the
+      # group, which by configuration is at most minor, so the group qualifies.
+      - name: Enable auto-merge (patch and minor)
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --rebase "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
