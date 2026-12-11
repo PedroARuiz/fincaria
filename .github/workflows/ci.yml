@@ -38,7 +38,7 @@ jobs:
       - name: Set up Gradle
         # Caches ~/.gradle and the configuration cache across runs and validates
         # the wrapper checksum.
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       # Gates run as separate steps for per-gate visibility. Within a single job
       # the workspace persists, so compilation happens once (in the test step)
