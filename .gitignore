@@ -22,3 +22,6 @@ build
 
 # Ignore Kotlin plugin data
 .kotlin
+.neon
+node_modules/
+.env.local
