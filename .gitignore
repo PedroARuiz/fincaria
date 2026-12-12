@@ -25,3 +25,6 @@ build
 .neon
 node_modules/
 .env.local
+
+# Upstash Redis credentials for local cloud validation
+.env.redis.local

@@ -20,6 +20,15 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      # Empty locally (a local Redis has no auth); the managed instance (Upstash)
+      # in cloud requires a password. Spring turns an empty value into
+      # RedisPassword.none(), so no AUTH is sent and dev/tests stay zero-config.
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        # Plaintext for local Redis; managed Redis requires TLS. Upstash's
+        # certificate is issued by a public CA, so the JVM's default trust store
+        # validates it and no custom SSL bundle is needed.
+        enabled: ${REDIS_SSL_ENABLED:false}
   cache:
     # Back Spring Cache with Redis; TTL and value serialization are configured
     # in CacheConfig.
