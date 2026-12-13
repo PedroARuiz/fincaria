@@ -22,3 +22,8 @@ docker-compose.yml
 
 # OS cruft
 .DS_Store
+
+# Local secrets and tooling that must never reach the (remote) build context
+.env*
+.neon
+node_modules/

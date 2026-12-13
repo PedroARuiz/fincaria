@@ -28,3 +28,4 @@ node_modules/
 
 # Upstash Redis credentials for local cloud validation
 .env.redis.local
+.env.app.local
