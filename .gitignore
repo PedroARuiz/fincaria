@@ -29,3 +29,9 @@ node_modules/
 # Upstash Redis credentials for local cloud validation
 .env.redis.local
 .env.app.local
+
+# Terraform (state can contain secrets; tfvars is environment-specific)
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+terraform/terraform.tfvars
