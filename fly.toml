@@ -1,0 +1,49 @@
+# Fly.io deployment config for fincaria.
+#
+# The app name must be globally unique across Fly; change it if `fly apps create`
+# reports it is taken. The build uses the repository root as context (where this
+# file lives), which is what backend/Dockerfile expects.
+app = "fincaria"
+primary_region = "lhr"
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+# Non-secret, environment-generic configuration. Real credentials (datasource,
+# Flyway, Redis host/password, JWT) are injected as Fly secrets, never committed
+# here — see scripts/fly-set-secrets.sh.
+[env]
+  SPRING_PROFILES_ACTIVE = "prod"
+  REDIS_PORT = "6379"
+  REDIS_SSL_ENABLED = "true"
+  # The broker (Redpanda) is not provisioned yet: the outbox relay and the
+  # crop-history consumer stay off, so the app runs without a broker and events
+  # accumulate in the `outbox` table with no loss until it is enabled.
+  OUTBOX_RELAY_ENABLED = "false"
+  CROPHISTORY_CONSUMER_ENABLED = "false"
+  # 512 MB VM: let the JVM use most of it for the heap (the container-aware
+  # default of 25% would leave only ~128 MB). Lower this if native/metaspace
+  # pressure appears; raise the VM memory below if the app is OOM-killed.
+  JAVA_TOOL_OPTIONS = "-XX:MaxRAMPercentage=70.0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Scale to zero when idle to keep cost near nothing; the next request starts a
+  # machine (cold start = JVM boot + possible Neon wake, a few seconds).
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/actuator/health"
+    interval = "15s"
+    timeout = "5s"
+    # Generous grace so first boot (JVM start + Flyway + Neon cold start) is not
+    # flagged unhealthy before the context is up.
+    grace_period = "60s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -1,3 +1,15 @@
+spring:
+  flyway:
+    # Run migrations against Neon's DIRECT (unpooled) endpoint. The app runtime
+    # uses the POOLED endpoint (PgBouncer) via spring.datasource, but PgBouncer's
+    # transaction pooling would break Flyway's session-level advisory migration
+    # lock, so migrations need the direct connection. No defaults on purpose: a
+    # missing SPRING_FLYWAY_* var fails startup fast instead of silently falling
+    # back to the pooled datasource.
+    url: ${SPRING_FLYWAY_URL}
+    user: ${SPRING_FLYWAY_USER}
+    password: ${SPRING_FLYWAY_PASSWORD}
+
 logging:
   structured:
     format:
