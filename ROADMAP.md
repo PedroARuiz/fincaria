@@ -34,7 +34,7 @@ tracked purely by milestone and its dependencies.
 | 7 | Caching & performance | Redis, query optimization, load testing | ✅ Done |
 | 8 | Messaging & event-driven architecture | Kafka/RabbitMQ, domain events, outbox | ✅ Done |
 | 9 | Containerization & CI/CD | Docker, pipelines, quality gates | ✅ Done |
-| 10 | Cloud deployment & infrastructure | IaC, managed services, environments | ⬜ Not started |
+| 10 | Cloud deployment & infrastructure | IaC, managed services, environments | ✅ Done |
 | 11 | Microservices & advanced architecture | Service boundaries, DDD, sagas | ⬜ Not started |
 | 12 | Professional polish & job readiness | System design, portfolio, interview prep | ⬜ Not started |
 
@@ -423,7 +423,25 @@ push.
 
 ---
 
-## Milestone 10 — Cloud deployment & infrastructure
+## Milestone 10 — Cloud deployment & infrastructure ✅ Done
+
+**Completed:** the app is deployed on **Fly.io** (region `lhr`, a scale-to-zero
+512 MB machine) at `https://fincaria.fly.dev`, backed by managed **Neon**
+Postgres and **Upstash** Redis, both over TLS. The runtime datasource uses Neon's
+pooled (PgBouncer) endpoint while Flyway runs against the direct endpoint (pooling
+would break its advisory migration lock); Neon's libpq URIs are converted to
+Spring's JDBC URL + credentials by a scripted, single-source transformation.
+Configuration follows 12-Factor: non-secret settings live in `fly.toml`, while
+real credentials are pushed as Fly secrets derived from gitignored `.env` files
+and never committed (`.dockerignore` keeps them out of the remote build context
+too). A minimal **Terraform** module declares the Fly app as code, with image
+deploys left to `flyctl` to avoid drift. The managed-service wiring was validated
+locally in the `prod` profile and the full stack verified end-to-end against the
+public URL (registration → JWT login → Redis-cached catalog → farm creation →
+listing). The **event-driven path is deployed disabled** — the Redpanda
+Serverless signup was unavailable — so the outbox relay and crop-history consumer
+are off and farm events queue in the `outbox` table with no loss; enabling them
+once a managed broker exists is a config change. ADR-0010 records the decisions.
 
 **Concepts:** managed database services, environment separation
 (dev/staging/prod), secrets management in the cloud, Infrastructure as Code
